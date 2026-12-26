@@ -26,7 +26,7 @@ Opening menus loads Android's dialog code and adds a few MB.
 - Grid of your TV apps, 6 per row, with cached banners, and a clock
 - No animations, ads or telemetry, and no network permission
 - A cog next to the clock opens the TV settings (press up from the first row)
-- Long-press OK, or press MENU, to move or hide a tile, show hidden apps or open the TV settings
+- Long-press OK, or press MENU, to move or hide a tile, show hidden apps, open the TV settings or see the version
 - Goes to the home screen after boot and after waking from standby. Some Philips TVs open live TV instead.
 - Keeps Netflix loaded in the background by staying bound to a service that Netflix exports. This uses memory for Netflix that the table does not include. After deep sleep it replaces a used Netflix process with a fresh one: a used one restarts itself when you open it, which took 4 to 5 seconds on the test TV instead of about half a second. That part does nothing on Android 14 and later.
 - English and German
@@ -82,6 +82,10 @@ A normal install does not let `adb` edit that file. For now, the practical way t
 - After standby, live TV can flash up for about a second before the home screen appears.
 - If you wake the TV with the remote's Netflix button, the launcher can't tell. Netflix stayed in front in the one test so far, but if it opens within about 3 seconds, the launcher may cover it.
 - Tested on one TV model only.
+
+## Something is broken
+
+[AGENTS.md](AGENTS.md) explains how to diagnose the launcher on the TV, what broke before and how the TV behaves. The launcher shows this repository's address under *About* in its menu, and prints it in `adb logcat -s TinyTV`.
 
 ## Build
 

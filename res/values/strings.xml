@@ -8,9 +8,13 @@
     <item>App info</item>
     <item>Hidden apps</item>
     <item>TV settings</item>
-  </string-array>
+        <item>About</item>
+    </string-array>
   <string name="hidden_apps">Hidden apps</string>
   <string name="no_hidden">No hidden apps</string>
   <string name="failed">Could not open the app</string>
   <string name="empty">No apps. Press MENU or hold OK.</string>
+    <!-- Shown in the menu, the log and dumpsys, so that whoever has to repair a TV finds the code. -->
+    <string name="source" translatable="false">https://github.com/Mechming/tiny-tv-launcher</string>
+    <string name="about">Version %1$s\n\nSource code and repair notes (AGENTS.md):\n%2$s</string>
 </resources>

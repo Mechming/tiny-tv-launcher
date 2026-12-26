@@ -106,6 +106,11 @@ final class KeepWarm extends BroadcastReceiver implements ServiceConnection, Run
         }
     }
 
+    static String state() {
+        KeepWarm k = self;
+        return k == null ? "keep warm: not started" : "keep warm: bound=" + k.bound + " connected=" + k.connected + " pending=" + k.pending;
+    }
+
     private void unbind() {
         bound = connected = false;
         try {

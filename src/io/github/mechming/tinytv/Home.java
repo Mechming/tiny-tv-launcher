@@ -3,6 +3,7 @@ package io.github.mechming.tinytv;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
@@ -27,6 +28,18 @@ final class Home {
         } catch (RuntimeException e) {
             Log.w(TAG, "could not go home: " + e);
         }
+    }
+
+    static String version(Context c) {
+        try {
+            return c.getPackageManager().getPackageInfo(c.getPackageName(), 0).versionName;
+        } catch (PackageManager.NameNotFoundException e) {
+            return "?"; // can't happen, we are running
+        }
+    }
+
+    static String about(Context c) {
+        return c.getString(R.string.app_name) + " " + version(c) + ", source and repair notes: " + c.getString(R.string.source);
     }
 
     /** Null while the user is still locked early in boot: Android 8+ throws instead of returning defaults. */

@@ -20,6 +20,8 @@ import android.os.SystemClock;
 import android.provider.Settings;
 import android.view.KeyEvent;
 import android.widget.Toast;
+import java.io.FileDescriptor;
+import java.io.PrintWriter;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -200,6 +202,20 @@ public class HomeActivity extends Activity implements DialogInterface.OnDismissL
         dialog = new AlertDialog.Builder(this).setTitle(title).setItems(items, listener).setOnDismissListener(this).show();
     }
 
+    void showAbout() {
+        closeDialog();
+        dialog = new AlertDialog.Builder(this).setTitle(R.string.app_name)
+                .setMessage(getString(R.string.about, Home.version(this), getString(R.string.source)))
+                .setPositiveButton(android.R.string.ok, null).setOnDismissListener(this).show();
+    }
+
+    /** For: adb shell dumpsys activity io.github.mechming.tinytv */
+    @Override public void dump(String prefix, FileDescriptor fd, PrintWriter out, String[] args) {
+        out.println(prefix + Home.about(this));
+        out.println(prefix + KeepWarm.state());
+        super.dump(prefix, fd, out, args);
+    }
+
     private void closeDialog() {
         if (dialog != null) dialog.dismiss();
         dialog = null;
@@ -211,7 +227,7 @@ public class HomeActivity extends Activity implements DialogInterface.OnDismissL
 
     static final class Menu implements DialogInterface.OnClickListener {
         static final int HIDDEN_APPS = 3; // index of the first entry that needs no app
-        static final int SETTINGS = 4;
+        static final int SETTINGS = 4, ABOUT = 5;
         private final HomeActivity home;
         private final AppEntry app;
 
@@ -232,8 +248,11 @@ public class HomeActivity extends Activity implements DialogInterface.OnDismissL
                 case HIDDEN_APPS:
                     home.worker.sendEmptyMessage(HIDDEN);
                     break;
-                default:
+                case SETTINGS:
                     home.openSettings();
+                    break;
+                default:
+                    home.showAbout();
             }
         }
     }

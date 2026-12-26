@@ -6,9 +6,11 @@
     <item>App-Info</item>
     <item>Ausgeblendete Apps</item>
     <item>TV-Einstellungen</item>
-  </string-array>
+        <item>Info</item>
+    </string-array>
   <string name="hidden_apps">Ausgeblendete Apps</string>
   <string name="no_hidden">Keine ausgeblendeten Apps</string>
   <string name="failed">App konnte nicht geöffnet werden</string>
   <string name="empty">Keine Apps. MENÜ drücken oder OK gedrückt halten.</string>
+    <string name="about">Version %1$s\n\nQuellcode und Hinweise zur Reparatur (AGENTS.md):\n%2$s</string>
 </resources>
