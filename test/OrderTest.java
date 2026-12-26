@@ -41,8 +41,8 @@ public final class OrderTest {
         eq("first-run ranking",
                 l("com.netflix.ninja/M org.droidtv.zapster/M com.amazon.amazonvideo.livingroom/M de.swr.avp.ard.tv/M"
                         + " com.zdf.android.mediathek/M de.rtli.tvnow/M com.google.android.youtube.tv/M tv.arte.plus7/M"
-                        + " aa.first/M zz.second/M"),
-                Order.firstRun(l("aa.first/M tv.arte.plus7/M com.google.android.youtube.tv/M de.rtli.tvnow/M"
+                        + " org.droidtv.contentexplorer/M aa.first/M zz.second/M"),
+                Order.firstRun(l("aa.first/M org.droidtv.contentexplorer/M tv.arte.plus7/M com.google.android.youtube.tv/M de.rtli.tvnow/M"
                         + " com.zdf.android.mediathek/M de.swr.avp.ard.tv/M com.amazon.amazonvideo.livingroom/M"
                         + " org.droidtv.zapster/M com.netflix.ninja/M zz.second/M")));
 
