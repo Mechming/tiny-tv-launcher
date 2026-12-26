@@ -78,7 +78,8 @@ A normal install does not let `adb` edit that file. For now, the practical way t
 ## Known limits
 
 - After a cold boot, live TV can be visible for 15 to 20 seconds on Philips sets, until the firmware lets apps run.
-- Going home after standby is implemented, but not yet confirmed on the test TV.
+- After standby, live TV can flash up for about a second before the home screen appears.
+- If you wake the TV with the remote's Netflix button, the launcher can't tell. Netflix stayed in front in the one test so far, but if it opens within about 3 seconds, the launcher may cover it.
 - Tested on one TV model only.
 
 ## Build
