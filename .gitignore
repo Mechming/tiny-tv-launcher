@@ -1,0 +1,23 @@
+# Signing keys: never commit these
+*.jks
+*.keystore
+*.p12
+*.pem
+*.pk8
+
+# Build output
+*.apk
+*.aab
+*.idsig
+*.dex
+*.class
+/build/
+/out/
+
+# Editors and OS
+.idea/
+.vscode/
+*.iml
+*.swp
+*~
+.DS_Store

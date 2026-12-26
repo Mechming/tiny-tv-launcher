@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app_name">Tiny TV Launcher</string>
+  <!-- The order is fixed: HomeActivity.Menu uses the index. -->
+  <string-array name="menu">
+    <item>Move</item>
+    <item>Hide</item>
+    <item>App info</item>
+    <item>Hidden apps</item>
+    <item>TV settings</item>
+  </string-array>
+  <string name="hidden_apps">Hidden apps</string>
+  <string name="no_hidden">No hidden apps</string>
+  <string name="failed">Could not open the app</string>
+  <string name="empty">No apps. Press MENU or hold OK.</string>
+</resources>

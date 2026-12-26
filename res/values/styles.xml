@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <style name="Home" parent="@android:style/Theme.Material.NoActionBar.Fullscreen">
+    <!-- TileView paints every pixel itself, so neither a window background nor a starting window is needed. -->
+    <item name="android:windowBackground">@null</item>
+    <item name="android:windowDisablePreview">true</item>
+    <item name="android:windowAnimationStyle">@null</item>
+    <item name="android:windowActivityTransitions">false</item>
+  </style>
+</resources>
