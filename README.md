@@ -25,9 +25,10 @@ Opening menus loads Android's dialog code and adds a few MB.
 
 - Grid of your TV apps, 6 per row, with cached banners, and a clock
 - No animations, ads or telemetry, and no network permission
+- A cog next to the clock opens the TV settings (press up from the first row)
 - Long-press OK, or press MENU, to move or hide a tile, show hidden apps or open the TV settings
 - Goes to the home screen after boot and after waking from standby. Some Philips TVs open live TV instead.
-- Keeps Netflix loaded in the background by staying bound to a service that Netflix exports. This uses memory for Netflix that the table does not include.
+- Keeps Netflix loaded in the background by staying bound to a service that Netflix exports. This uses memory for Netflix that the table does not include. After deep sleep it replaces a used Netflix process with a fresh one: a used one restarts itself when you open it, which took 4 to 5 seconds on the test TV instead of about half a second. That part does nothing on Android 14 and later.
 - English and German
 
 ## Install

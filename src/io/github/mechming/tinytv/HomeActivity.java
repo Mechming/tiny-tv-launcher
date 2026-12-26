@@ -143,6 +143,7 @@ public class HomeActivity extends Activity implements DialogInterface.OnDismissL
         if (!isOk(key)) return super.onKeyUp(key, e);
         if (e.isTracking() && !e.isCanceled()) {
             if (view.moving) endMove();
+            else if (view.cog) openSettings();
             else launch(view.focused());
         }
         return true;
@@ -162,6 +163,8 @@ public class HomeActivity extends Activity implements DialogInterface.OnDismissL
         start(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LEANBACK_LAUNCHER).setComponent(e.component())
                 .addFlags(Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED));
     }
+
+    void openSettings() { start(new Intent(Settings.ACTION_SETTINGS)); }
 
     void start(Intent i) {
         Home.launchedAt = SystemClock.elapsedRealtime();
@@ -208,6 +211,7 @@ public class HomeActivity extends Activity implements DialogInterface.OnDismissL
 
     static final class Menu implements DialogInterface.OnClickListener {
         static final int HIDDEN_APPS = 3; // index of the first entry that needs no app
+        static final int SETTINGS = 4;
         private final HomeActivity home;
         private final AppEntry app;
 
@@ -229,7 +233,7 @@ public class HomeActivity extends Activity implements DialogInterface.OnDismissL
                     home.worker.sendEmptyMessage(HIDDEN);
                     break;
                 default:
-                    home.start(new Intent(Settings.ACTION_SETTINGS));
+                    home.openSettings();
             }
         }
     }

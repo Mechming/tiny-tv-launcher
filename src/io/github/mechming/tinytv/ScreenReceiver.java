@@ -20,6 +20,7 @@ final class ScreenReceiver extends BroadcastReceiver implements Runnable {
     private final Context app;
     private final PowerManager power;
     private long offAt; // elapsedRealtime() when the screen went off, 0 while it is on
+    private long offUptime; // the same moment on the clock that stops during deep sleep
     private long onAt;
     private boolean second;
 
@@ -27,7 +28,12 @@ final class ScreenReceiver extends BroadcastReceiver implements Runnable {
         this.app = app;
         power = (PowerManager) app.getSystemService(Context.POWER_SERVICE);
         // Our process may have been restarted during standby.
-        if (!power.isInteractive()) offAt = SystemClock.elapsedRealtime();
+        if (!power.isInteractive()) screenOff();
+    }
+
+    private void screenOff() {
+        offAt = SystemClock.elapsedRealtime();
+        offUptime = SystemClock.uptimeMillis();
     }
 
     static void start(Context app) {
@@ -41,13 +47,14 @@ final class ScreenReceiver extends BroadcastReceiver implements Runnable {
         long now = SystemClock.elapsedRealtime();
         if (Intent.ACTION_SCREEN_OFF.equals(i.getAction())) {
             Home.MAIN.removeCallbacks(this);
-            offAt = now;
+            screenOff();
         } else if (offAt != 0) {
-            long slept = now - offAt;
+            long slept = now - offAt, deep = slept - (SystemClock.uptimeMillis() - offUptime);
+            if (deep > 1000) KeepWarm.refresh();
             offAt = 0;
             SharedPreferences s = Home.settings(app);
             if (s != null && !s.getBoolean("home_on_wake", true)) return;
-            Log.i(Home.TAG, "screen on after " + slept / 1000 + " s, going home");
+            Log.i(Home.TAG, "screen on after " + slept / 1000 + " s (" + deep / 1000 + " s deep sleep), going home");
             onAt = now;
             second = false;
             Home.MAIN.removeCallbacks(this);

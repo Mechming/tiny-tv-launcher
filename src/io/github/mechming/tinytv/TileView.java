@@ -15,15 +15,16 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Set;
 
-/** Draws the whole home screen (clock, tiles, focus outline) and invalidates only the rectangles that change. */
+/** Draws the whole home screen (settings cog, clock, tiles, focus outline) and invalidates only the rectangles that change. */
 final class TileView extends View {
     private static final int COLS = 6;
     private static final int BACKGROUND = 0xff101820, PLACEHOLDER = 0xff1b2733, TEXT = 0xffe6ebf0;
     private static final int FOCUSED = 0xffffffff, MOVING = 0xffffb300;
 
     private final HomeActivity home;
-    private final Paint fill = new Paint(), line = new Paint(), text = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Rect clip = new Rect(), rect = new Rect(), clockRect = new Rect();
+    private final Paint fill = new Paint(), line = new Paint(), text = new Paint(Paint.ANTI_ALIAS_FLAG),
+            icon = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Rect clip = new Rect(), rect = new Rect(), clockRect = new Rect(), cogRect = new Rect();
     private final ArrayList<Bitmap> banners = new ArrayList<>(); // same indexes as apps, null = not loaded yet
     private ArrayList<AppEntry> apps; // null until the first list arrives
     private GestureDetector gestures;
@@ -31,6 +32,7 @@ final class TileView extends View {
     private int tileW, tileH, gap, margin, top, edge, rows = 1, topRow;
     int focus;
     boolean moving;
+    boolean cog; // the settings cog has the focus instead of a tile
 
     TileView(HomeActivity home) {
         super(home);
@@ -38,6 +40,8 @@ final class TileView extends View {
         fill.setColor(PLACEHOLDER);
         line.setStyle(Paint.Style.STROKE);
         text.setColor(TEXT);
+        icon.setColor(TEXT);
+        icon.setStyle(Paint.Style.STROKE);
         setFocusable(true);
         setFocusableInTouchMode(true);
         // Android 8 would otherwise draw its own focus highlight over the whole view.
@@ -66,6 +70,7 @@ final class TileView extends View {
         text.setTextSize(size);
         int baseline = w * 100 / 1920;
         clockRect.set(w - margin - size * 5, baseline - size, w - margin, baseline + size / 4);
+        placeCog();
         reveal();
     }
 
@@ -78,22 +83,51 @@ final class TileView extends View {
             text.setTextAlign(Paint.Align.RIGHT);
             canvas.drawText(clock, clockRect.right, clockRect.top + text.getTextSize(), text);
         }
+        if (clip.intersects(cogRect.left - edge, cogRect.top - edge, cogRect.right + edge, cogRect.bottom + edge)) {
+            drawCog(canvas);
+            if (cog) outline(canvas, cogRect);
+        }
         for (int i = topRow * COLS, end = end(); i < end; i++) {
             place(i);
             if (!clip.intersects(rect.left - edge, rect.top - edge, rect.right + edge, rect.bottom + edge)) continue;
             Bitmap b = i < banners.size() ? banners.get(i) : null;
             if (b != null) canvas.drawBitmap(b, null, rect, null);
             else canvas.drawRect(rect, fill);
-            if (i == focus) {
-                float half = edge - line.getStrokeWidth() / 2;
-                line.setColor(moving ? MOVING : FOCUSED);
-                canvas.drawRect(rect.left - half, rect.top - half, rect.right + half, rect.bottom + half, line);
-            }
+            if (i == focus && !cog) outline(canvas, rect);
         }
         if (count() == 0) {
             text.setTextAlign(Paint.Align.LEFT);
             canvas.drawText(getContext().getString(R.string.empty), margin, top + tileH / 2, text);
         }
+    }
+
+    private void outline(Canvas canvas, Rect r) {
+        float half = edge - line.getStrokeWidth() / 2;
+        line.setColor(moving ? MOVING : FOCUSED);
+        canvas.drawRect(r.left - half, r.top - half, r.right + half, r.bottom + half, line);
+    }
+
+    private void drawCog(Canvas canvas) {
+        float x = cogRect.exactCenterX(), y = cogRect.exactCenterY(), s = cogRect.width();
+        icon.setStrokeWidth(s * 0.15f);
+        canvas.drawCircle(x, y, s * 0.24f, icon);
+        canvas.save();
+        for (int i = 0; i < 8; i++) {
+            canvas.drawLine(x, y - s * 0.28f, x, y - s * 0.44f, icon);
+            canvas.rotate(45, x, y);
+        }
+        canvas.restore();
+    }
+
+    /** Puts the cog left of the clock, with room for the widest time so that it stays where it is. */
+    private void placeCog() {
+        int size = (int) text.getTextSize(), right = clockRect.right - size / 2
+                - (int) text.measureText(DateFormat.is24HourFormat(getContext()) ? "00:00" : "00:00 PM");
+        int bottom = clockRect.bottom - size / 8;
+        if (cogRect.right == right && cogRect.bottom == bottom) return;
+        invalidateAround(cogRect);
+        cogRect.set(right - size, bottom - size, right, bottom);
+        invalidateAround(cogRect);
     }
 
     /** One row of placeholders stands in until the real list is known. */
@@ -110,8 +144,10 @@ final class TileView extends View {
 
     private void invalidateTile(int i) {
         place(i);
-        invalidate(rect.left - edge, rect.top - edge, rect.right + edge, rect.bottom + edge);
+        invalidateAround(rect);
     }
+
+    private void invalidateAround(Rect r) { invalidate(r.left - edge, r.top - edge, r.right + edge, r.bottom + edge); }
 
     private void invalidateGrid() { invalidate(0, top - edge, getWidth(), getHeight()); }
 
@@ -124,18 +160,21 @@ final class TileView extends View {
 
     private void describe() {
         AppEntry e = focused();
-        setContentDescription(e == null ? getContext().getString(R.string.app_name) : e.label);
+        setContentDescription(cog ? getResources().getTextArray(R.array.menu)[HomeActivity.Menu.SETTINGS]
+                : e == null ? getContext().getString(R.string.app_name) : e.label);
     }
 
-    /** The focused app, or null while loading or when there are no visible apps. */
-    AppEntry focused() { return apps == null || apps.isEmpty() ? null : apps.get(focus); }
+    /** The focused app, or null while loading, when there are no visible apps, or when the cog has the focus. */
+    AppEntry focused() { return cog ? null : tile(); }
+
+    private AppEntry tile() { return apps == null || apps.isEmpty() ? null : apps.get(focus); }
 
     /**
      * Shows a new list, keeping the focus and the finished banners by app key.
      * Returns the apps that still need a banner: new ones and those of the given (updated) packages.
      */
     ArrayDeque<AppEntry> setApps(ArrayList<AppEntry> list, Set<String> updated) {
-        AppEntry was = focused();
+        AppEntry was = tile();
         String focusKey = was == null ? null : was.key();
         boolean same = apps != null && apps.size() == list.size();
         HashMap<String, Bitmap> old = new HashMap<>();
@@ -176,6 +215,14 @@ final class TileView extends View {
 
     /** Handles an arrow key: moves the focus, or in move mode the focused tile. */
     void step(int key) {
+        if (cog) {
+            if (key == KeyEvent.KEYCODE_DPAD_DOWN) setCog(false);
+            return;
+        }
+        if (key == KeyEvent.KEYCODE_DPAD_UP && focus < COLS && !moving) {
+            setCog(true);
+            return;
+        }
         int from = focus, to = target(key);
         if (moving && to != from) {
             apps.add(to, apps.remove(from));
@@ -200,7 +247,16 @@ final class TileView extends View {
         }
     }
 
+    void setCog(boolean on) {
+        if (cog == on) return;
+        cog = on;
+        invalidateAround(cogRect);
+        invalidateTile(focus);
+        describe();
+    }
+
     void focusOn(int i) {
+        setCog(false);
         if (i == focus) return;
         invalidateTile(focus);
         focus = i;
@@ -216,6 +272,7 @@ final class TileView extends View {
         if (now.equals(clock)) return;
         clock = now;
         invalidate(clockRect);
+        placeCog(); // the 12/24 hour setting may have changed
     }
 
     @Override public boolean onTouchEvent(MotionEvent e) {
@@ -230,6 +287,10 @@ final class TileView extends View {
 
         /** Focuses the touched tile and returns its app, or null if there is none. */
         private AppEntry hit(MotionEvent e) {
+            if (view.cogRect.contains((int) e.getX(), (int) e.getY())) {
+                view.setCog(true);
+                return null;
+            }
             for (int i = view.topRow * COLS, end = view.end(); i < end; i++) {
                 view.place(i);
                 if (!view.rect.contains((int) e.getX(), (int) e.getY())) continue;
@@ -242,8 +303,13 @@ final class TileView extends View {
         @Override public boolean onDown(MotionEvent e) { return true; }
 
         @Override public boolean onSingleTapUp(MotionEvent e) {
-            if (view.moving) view.home.endMove();
-            else view.home.launch(hit(e));
+            if (view.moving) {
+                view.home.endMove();
+                return true;
+            }
+            AppEntry app = hit(e);
+            if (app != null) view.home.launch(app);
+            else if (view.cogRect.contains((int) e.getX(), (int) e.getY())) view.home.openSettings();
             return true;
         }
 

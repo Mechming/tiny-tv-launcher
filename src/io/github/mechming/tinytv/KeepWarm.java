@@ -1,5 +1,6 @@
 package io.github.mechming.tinytv;
 
+import android.app.ActivityManager;
 import android.content.BroadcastReceiver;
 import android.content.ComponentName;
 import android.content.Context;
@@ -20,19 +21,22 @@ final class KeepWarm extends BroadcastReceiver implements ServiceConnection, Run
     private static final String NETFLIX = "com.netflix.ninja";
     private static final String NETFLIX_ACTION = "com.netflix.ninja.NetflixService";
     private static final long START_MS = 8000, RETRY_MS = 5000;
+    private static final long REPLACE_MS = 1000; // until Android has noticed that nobody needs the process any more
 
     private final Context app;
     private boolean pending;   // run() is scheduled
     private boolean bound;     // we hold a binding, whether or not the service is up
     private boolean connected; // the service is up
+    private boolean replace;   // end the old process before binding
     private String last;
+    private static KeepWarm self;
 
     private KeepWarm(Context app) {
         this.app = app;
     }
 
     static void start(Context app) {
-        KeepWarm k = new KeepWarm(app);
+        KeepWarm k = self = new KeepWarm(app);
         IntentFilter f = new IntentFilter(Intent.ACTION_PACKAGE_ADDED);
         f.addAction(Intent.ACTION_PACKAGE_REPLACED);
         f.addAction(Intent.ACTION_PACKAGE_CHANGED);
@@ -47,6 +51,21 @@ final class KeepWarm extends BroadcastReceiver implements ServiceConnection, Run
         k.schedule(START_MS); // let the launcher draw first
     }
 
+    /**
+     * Replaces a used Netflix process with a fresh one. Netflix closes its screen when the TV goes into deep sleep, and a
+     * process that has lost its screen kills itself the next time it is opened, which made that start take 4 to 5 seconds
+     * instead of half a second. Only ends the process while it is in the background (and does nothing on Android 14+,
+     * where apps can no longer end others).
+     */
+    static void refresh() {
+        KeepWarm k = self;
+        if (k == null || !k.bound) return;
+        k.unbind(); // as long as we are bound it doesn't count as a background process
+        k.replace = true;
+        k.log("keep warm: replacing the used process");
+        k.schedule(REPLACE_MS);
+    }
+
     private void schedule(long delay) {
         if (pending) return;
         pending = true;
@@ -57,6 +76,10 @@ final class KeepWarm extends BroadcastReceiver implements ServiceConnection, Run
     @Override public void run() {
         pending = false;
         if (bound) return;
+        if (replace) {
+            replace = false;
+            ((ActivityManager) app.getSystemService(Context.ACTIVITY_SERVICE)).killBackgroundProcesses(NETFLIX);
+        }
         SharedPreferences s = Home.settings(app);
         if (s == null) {
             log("keep warm: waiting for unlock");
