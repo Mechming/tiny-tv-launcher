@@ -3,8 +3,6 @@ package io.github.mechming.tinytv;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.content.pm.PackageManager;
-import android.content.pm.ResolveInfo;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
@@ -22,11 +20,10 @@ final class Home {
     private Home() {}
 
     static void open(Context c) {
-        Intent i = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME);
+        // No component on purpose: with one, Android doesn't treat the activity as the home screen, and its process gets
+        // killed like any other cached app (at once if the background process limit is 0).
         try {
-            ResolveInfo r = c.getPackageManager().resolveActivity(i, PackageManager.MATCH_DEFAULT_ONLY);
-            if (r != null && c.getPackageName().equals(r.activityInfo.packageName)) i.setClass(c, HomeActivity.class);
-            c.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            c.startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         } catch (RuntimeException e) {
             Log.w(TAG, "could not go home: " + e);
         }

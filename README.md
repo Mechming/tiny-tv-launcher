@@ -13,7 +13,7 @@ Measured on a 2018 Philips TV with Android 8.0 and 1.3 GB of RAM. PSS with the a
 | Home screen | PSS |
 | --- | --- |
 | Empty activity, for comparison | 7.6 MB |
-| **Tiny TV Launcher 1.0.0** | **7.1 MB** just after installing, **9.6 MB** two minutes after a reboot |
+| **Tiny TV Launcher** | **7.1 MB** just after installing, **9.6 MB** two minutes after a reboot |
 | Early prototype of this grid, software rendered | 8.4 MB |
 | The same prototype, hardware accelerated | 44.9 MB |
 | FLauncher 0.18 | 37.5 MB |
