@@ -41,15 +41,15 @@ public final class OrderTest {
         eq("first-run ranking",
                 l("com.netflix.ninja/M org.droidtv.zapster/M com.amazon.amazonvideo.livingroom/M de.swr.avp.ard.tv/M"
                         + " com.zdf.android.mediathek/M de.rtli.tvnow/M com.google.android.youtube.tv/M tv.arte.plus7/M"
-                        + " org.droidtv.contentexplorer/M aa.first/M zz.second/M"),
-                Order.firstRun(l("aa.first/M org.droidtv.contentexplorer/M tv.arte.plus7/M com.google.android.youtube.tv/M de.rtli.tvnow/M"
+                        + " aa.first/M zz.second/M"),
+                Order.firstRun(l("aa.first/M tv.arte.plus7/M com.google.android.youtube.tv/M de.rtli.tvnow/M"
                         + " com.zdf.android.mediathek/M de.swr.avp.ard.tv/M com.amazon.amazonvideo.livingroom/M"
                         + " org.droidtv.zapster/M com.netflix.ninja/M zz.second/M")));
 
         eq("Play Store hidden", true, Order.hiddenByDefault("com.android.vending/M"));
         eq("Philips extras hidden", true, Order.hiddenByDefault("org.droidtv.eum/M"));
         eq("live TV shown", false, Order.hiddenByDefault("org.droidtv.zapster/M"));
-        eq("content explorer shown", false, Order.hiddenByDefault("org.droidtv.contentexplorer/M"));
+        eq("Philips media player hidden", true, Order.hiddenByDefault("org.droidtv.contentexplorer/M"));
         eq("other apps shown", false, Order.hiddenByDefault("com.netflix.ninja/M"));
         System.out.println("OrderTest: " + checks + " checks passed");
     }

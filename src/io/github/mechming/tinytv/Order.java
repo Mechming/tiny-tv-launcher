@@ -9,7 +9,7 @@ import java.util.List;
 final class Order {
     private Order() {}
 
-    private static final int LAST = 9;
+    private static final int LAST = 8;
 
     /** The saved order, followed by the installed keys it doesn't know yet. Missing apps keep their slot. */
     static List<String> merge(List<String> saved, List<String> installed) {
@@ -45,8 +45,7 @@ final class Order {
 
     static boolean hiddenByDefault(String key) {
         String p = pkg(key);
-        return p.equals("com.android.vending") || p.startsWith("org.droidtv.")
-                && !p.equals("org.droidtv.zapster") && !p.equals("org.droidtv.contentexplorer");
+        return p.equals("com.android.vending") || p.startsWith("org.droidtv.") && !p.equals("org.droidtv.zapster");
     }
 
     private static String pkg(String key) { return key.substring(0, key.indexOf('/')); }
@@ -60,7 +59,6 @@ final class Order {
         if (p.equals("de.rtli.tvnow")) return 5;
         if (p.equals("com.google.android.youtube.tv")) return 6;
         if (p.equals("tv.arte.plus7")) return 7;
-        if (p.equals("org.droidtv.contentexplorer")) return 8; // "Medien", Philips' media player
         return LAST;
     }
 }
