@@ -60,7 +60,7 @@ They are not part of this app, but explain its behaviour. All are reversible.
 - `settings put global activity_manager_constants max_cached_processes=0`: only the last app stays in memory. Undo: `settings delete global activity_manager_constants`. Side effect: anything that is not home, bound or a running service dies within seconds.
 - `cmd appops set <package> RUN_IN_BACKGROUND ignore` for YouTube, Prime Video and ZDF. Undo: `allow` instead of `ignore`.
 - All three animation scales are 0.5.
-- Disabled with `pm disable-user --user 0`; undo with `pm enable <package>`, list with `pm list packages -d`: the stock launcher and recommendations, Chromecast (`com.google.android.apps.mediashell`), Assistant and speech, unused Google apps, printing, two keyboards, SAT.1, Philips telemetry (`org.droidtv.candeebug`, `gel`, `usagelogger`), Philips recommendations, and the Philips browser (`org.droidtv.nettvbrowser`) with its web apps. **Without that browser the red button (HbbTV) does nothing.**
+- Disabled with `pm disable-user --user 0`; undo with `pm enable <package>`, list with `pm list packages -d`: the stock launcher and recommendations, Chromecast (`com.google.android.apps.mediashell`), Assistant and speech, unused Google apps, printing, two keyboards, SAT.1, Philips telemetry (`org.droidtv.candeebug`, `gel`, `usagelogger`), Philips recommendations, and the Philips browser (`org.droidtv.nettvbrowser`) with its web apps, and Philips' media player (`org.droidtv.contentexplorer`, the "Medien" tile: plays files from USB and the network). **Without that browser the red button (HbbTV) does nothing.**
 - Left alone on purpose: Google Play services, Play Store (hidden in the launcher), tuner, EPG, `factorymonitor`.
 
 ## Releasing a fix
